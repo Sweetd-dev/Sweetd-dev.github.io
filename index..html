@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sweetd-dev | Backend & Security Engineer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Crisp Tech & Security Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            950: '#060911',
+                            900: '#0B1120',
+                            850: '#101829',
+                            800: '#162033',
+                        },
+                        cyber: {
+                            emerald: '#10B981',
+                            cyan: '#06B6D4',
+                            glow: 'rgba(16, 185, 129, 0.15)',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'cursor-blink': 'blink 1s step-end infinite',
+                    },
+                    keyframes: {
+                        blink: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom subtle grid background & glassmorphic utilities */
+        body {
+            background-color: #060911;
+            color: #E2E8F0;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.06) 0%, transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(6, 182, 212, 0.06) 0%, transparent 40%),
+                linear-gradient(to right, rgba(30, 41, 59, 0.25) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 41, 59, 0.25) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(51, 65, 85, 0.5);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(16, 185, 129, 0.45);
+            box-shadow: 0 12px 32px -10px rgba(16, 185, 129, 0.14);
+            transform: translateY(-2px);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060911;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1E293B;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200 overflow-x-hidden">
+
+    <!-- Toast Notification Container (Replaces alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Sticky Navigation Bar -->
+    <header class="sticky top-0 z-40 w-full border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <a href="#" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-mono font-bold text-sm group-hover:bg-emerald-500/20 transition">
+                    &gt;_
+                </div>
+                <span class="font-mono font-bold text-lg tracking-tight text-slate-100">
+                    Sweetd<span class="text-emerald-400">-dev</span>
+                </span>
+            </a>
+
+            <!-- Desktop Navigation Links -->
+            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-400">
+                <a href="#about" class="hover:text-emerald-400 transition">About</a>
+                <a href="#stack" class="hover:text-emerald-400 transition">Tech Stack</a>
+                <a href="#projects" class="hover:text-emerald-400 transition">Projects</a>
+                <a href="#security" class="hover:text-emerald-400 transition">Security &amp; IT</a>
+                <a href="#contact" class="hover:text-emerald-400 transition">Contact</a>
+            </nav>
+
+            <!-- Right CTA & Mobile Menu Toggle -->
+            <div class="flex items-center gap-3">
+                <a href="https://github.com/Sweetd-dev" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800/90 hover:bg-slate-800 text-slate-100 border border-slate-700 hover:border-emerald-500/50 text-xs sm:text-sm font-mono font-medium transition shadow-sm">
+                    <i class="fa-brands fa-github text-base text-emerald-400"></i>
+                    <span>GitHub</span>
+                </a>
+                <button id="mobile-menu-btn" aria-label="Toggle Menu"
+                        class="md:hidden p-2.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800/80 border border-slate-800 transition">
+                    <i class="fa-solid fa-bars text-base"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-800 bg-slate-950/95 px-4 pt-3 pb-5 space-y-2">
+            <a href="#about" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-900 hover:text-emerald-400 transition">About</a>
+            <a href="#stack" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-900 hover:text-emerald-400 transition">Tech Stack</a>
+            <a href="#projects" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-900 hover:text-emerald-400 transition">Projects</a>
+            <a href="#security" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-900 hover:text-emerald-400 transition">Security &amp; IT</a>
+            <a href="#contact" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-900 hover:text-emerald-400 transition">Contact</a>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- 1. HERO SECTION -->
+        <section class="pt-14 pb-20 md:pt-24 md:pb-28">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+                <!-- Left Column: Intro & CTAs -->
+                <div class="lg:col-span-7 space-y-6">
+                    <!-- Status Pill -->
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 font-mono text-xs">
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                        </span>
+                        <span>SYSTEMS ONLINE // BACKEND &amp; INFOSEC</span>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.12]">
+                        Architecting Resilient <br class="hidden sm:inline" />
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">
+                            Backends &amp; Secure Systems
+                        </span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-400 max-w-2xl leading-relaxed">
+                        Hi, I'm <span class="text-slate-100 font-semibold font-mono">Sweetd-dev</span> — a Backend Developer, Security Engineer, and IT Specialist building high-throughput APIs, hardened microservices, and reliable edge infrastructure using <span class="text-emerald-400 font-mono text-sm">Go</span>, <span class="text-emerald-400 font-mono text-sm">Python</span>, <span class="text-emerald-400 font-mono text-sm">TypeScript</span>, <span class="text-emerald-400 font-mono text-sm">Java</span>, <span class="text-emerald-400 font-mono text-sm">SQLite</span>, and <span class="text-emerald-400 font-mono text-sm">Vercel</span>.
+                    </p>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-4 pt-2">
+                        <a href="https://github.com/Sweetd-dev" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition shadow-lg shadow-emerald-500/20">
+                            <i class="fa-brands fa-github text-lg"></i>
+                            <span>View GitHub Profile</span>
+                        </a>
+                        <a href="#projects"
+                           class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 hover:border-slate-600 font-medium text-sm transition">
+                            <span>Explore Repositories</span>
+                            <i class="fa-solid fa-arrow-down text-xs text-emerald-400"></i>
+                        </a>
+                    </div>
+
+                    <!-- Quick Metrics / Highlights -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-slate-800/80 max-w-lg">
+                        <div>
+                            <div class="text-xl sm:text-2xl font-bold font-mono text-white">Zero-Trust</div>
+                            <div class="text-xs text-slate-400 mt-0.5">Security First</div>
+                        </div>
+                        <div>
+                            <div class="text-xl sm:text-2xl font-bold font-mono text-emerald-400">6+ Core</div>
+                            <div class="text-xs text-slate-400 mt-0.5">Stack Technologies</div>
+                        </div>
+                        <div>
+                            <div class="text-xl sm:text-2xl font-bold font-mono text-cyan-400">99.9%</div>
+                            <div class="text-xs text-slate-400 mt-0.5">Uptime Mindset</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive Security & Backend Terminal -->
+                <div class="lg:col-span-5">
+                    <div class="rounded-2xl bg-slate-900/90 border border-slate-800 shadow-2xl overflow-hidden">
+                        <!-- Terminal Header -->
+                        <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+                            </div>
+                            <span class="font-mono text-xs text-slate-400">sweetd-dev@sec-node:~</span>
+                            <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">SSH</span>
+                        </div>
+
+                        <!-- Terminal Output Area -->
+                        <div id="terminal-output" class="p-4 sm:p-5 font-mono text-xs sm:text-sm space-y-2.5 h-72 overflow-y-auto text-slate-300">
+                            <div class="text-emerald-400">$ whoami --verbose</div>
+                            <div class="text-slate-300 pl-2 border-l-2 border-slate-700 space-y-1">
+                                <div><span class="text-slate-500">Handle:</span> Sweetd-dev</div>
+                                <div><span class="text-slate-500">Role:</span> Backend &amp; Security Engineer | IT Ops</div>
+                                <div><span class="text-slate-500">Stack:</span> Python, Go, TypeScript, Java, SQLite, Vercel</div>
+                                <div><span class="text-slate-500">GitHub:</span> <a href="https://github.com/Sweetd-dev" target="_blank" class="text-cyan-400 underline">github.com/Sweetd-dev</a></div>
+                            </div>
+                            <div class="text-emerald-400 pt-1">$ ./audit-check --target=production</div>
+                            <div class="text-slate-400">[OK] TLS 1.3 &amp; HSTS enforced</div>
+                            <div class="text-slate-400">[OK] JWT rotation &amp; rate-limiter active</div>
+                            <div class="text-slate-400">[OK] SQLite WAL mode &amp; parameterized queries verified</div>
+                            <div class="text-cyan-400 pt-1">Type <span class="text-white font-semibold">help</span>, <span class="text-white font-semibold">stack</span>, <span class="text-white font-semibold">projects</span>, <span class="text-white font-semibold">audit</span>, or <span class="text-white font-semibold">github</span> below:</div>
+                        </div>
+
+                        <!-- Interactive Terminal Input -->
+                        <form id="terminal-form" class="px-4 py-3 bg-slate-950/90 border-t border-slate-800 flex items-center gap-2">
+                            <span class="font-mono text-emerald-400 text-sm">$</span>
+                            <input type="text" id="terminal-input" autocomplete="off" placeholder="Enter command (e.g., help)..."
+                                   class="w-full bg-transparent text-slate-100 font-mono text-xs sm:text-sm focus:outline-none placeholder:text-slate-600">
+                            <button type="submit" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-emerald-400 transition">
+                                Run
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. ABOUT & ENGINEERING PHILOSOPHY -->
+        <section id="about" class="py-16 border-t border-slate-800/70">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+                <div>
+                    <span class="font-mono text-xs uppercase tracking-widest text-emerald-400">// 01. IDENTITY &amp; DOMAIN</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Engineering Philosophy &amp; IT Focus</h2>
+                </div>
+                <p class="text-sm text-slate-400 max-w-md">
+                    Bridging clean backend software architecture with defensive security and dependable IT infrastructure.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1: Backend Architecture -->
+                <div class="glass-card rounded-2xl p-6 space-y-4">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
+                        <i class="fa-solid fa-server text-lg"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white">Backend Architecture</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Designing low-latency REST &amp; gRPC services, concurrent workers in <span class="text-slate-200 font-mono">Go</span> and <span class="text-slate-200 font-mono">Java</span>, and fast edge APIs deployed globally via <span class="text-slate-200 font-mono">Vercel</span> and <span class="text-slate-200 font-mono">TypeScript</span>.
+                    </p>
+                </div>
+
+                <!-- Card 2: Application & Network Security -->
+                <div class="glass-card rounded-2xl p-6 space-y-4">
+                    <div class="w-11 h-11 rounded-xl bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center text-cyan-400">
+                        <i class="fa-solid fa-shield-halved text-lg"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white">Cybersecurity &amp; Hardening</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Implementing OAuth2/JWT authentication, RBAC, automated vulnerability scanning in <span class="text-slate-200 font-mono">Python</span>, input sanitization, and threat modeling to eliminate attack surfaces early.
+                    </p>
+                </div>
+
+                <!-- Card 3: IT Systems & Data Persistence -->
+                <div class="glass-card rounded-2xl p-6 space-y-4">
+                    <div class="w-11 h-11 rounded-xl bg-teal-500/10 border border-teal-500/25 flex items-center justify-center text-teal-400">
+                        <i class="fa-solid fa-database text-lg"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white">IT Systems &amp; Data Layer</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Managing Linux environments, automated backups, network diagnostics, and embedded/edge relational persistence powered by high-efficiency <span class="text-slate-200 font-mono">SQLite</span> schemas.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. TECHNICAL STACK & CORE LANGUAGES -->
+        <section id="stack" class="py-16 border-t border-slate-800/70">
+            <div class="mb-10">
+                <span class="font-mono text-xs uppercase tracking-widest text-emerald-400">// 02. ARSENAL</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Core Languages &amp; Infrastructure</h2>
+                <p class="text-sm text-slate-400 mt-2">Primary tools I use daily to build, secure, and ship backend systems.</p>
+            </div>
+
+            <!-- 6 Core Technologies Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Python -->
+                <div class="glass-card rounded-2xl p-5 flex items-start gap-4">
+                    <div class="w-12 h-12 shrink-0 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400 text-xl">
+                        <i class="fa-brands fa-python"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-bold text-white font-mono">Python</h3>
+                            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">SecOps &amp; APIs</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                            FastAPI services, security automation scripts, log parsers, CLI tooling, and vulnerability scanners.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Go (Golang) -->
+                <div class="glass-card rounded-2xl p-5 flex items-start gap-4">
+                    <div class="w-12 h-12 shrink-0 rounded-xl bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center text-cyan-400 font-mono font-bold text-base">
+                        GO
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-bold text-white font-mono">Go (Golang)</h3>
+                            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">Concurrency</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                            High-concurrency microservices, reverse proxies, rate-limiting gateways, and network daemons.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- TypeScript -->
+                <div class="glass-card rounded-2xl p-5 flex items-start gap-4">
+                    <div class="w-12 h-12 shrink-0 rounded-xl bg-blue-500/10 border border-blue-500/25 flex items-center justify-center text-blue-400 font-mono font-bold text-base">
+                        TS
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-bold text-white font-mono">TypeScript</h3>
+                            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">Type-Safe</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                            End-to-end type-safe Node/Edge APIs, strict schema validation (Zod), and authentication middleware.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Java -->
+                <div class="glass-card rounded-2xl p-5 flex items-start gap-4">
+                    <div class="w-12 h-12 shrink-0 rounded-xl bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-400 text-xl">
+                        <i class="fa-brands fa-java"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-bold text-white font-mono">Java</h3>
+                            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">Enterprise</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                            Robust Spring Boot backend services, cryptographic utilities, and enterprise identity/audit pipelines.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- SQLite -->
+                <div class="glass-card rounded-2xl p-5 flex items-start gap-4">
+                    <div class="w-12 h-12 shrink-0 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 text-lg">
+                        <i class="fa-solid fa-database"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-bold text-white font-mono">SQLite</h3>
+                            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">Storage</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                            Zero-latency relational storage, WAL-mode concurrency optimization, encrypted local stores, and SQL indexing.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Vercel -->
+                <div class="glass-card rounded-2xl p-5 flex items-start gap-4">
+                    <div class="w-12 h-12 shrink-0 rounded-xl bg-slate-200/10 border border-slate-500/30 flex items-center justify-center text-white text-base">
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 76 65" xmlns="http://www.w3.org/2000/svg"><path d="M37.5274 0L75.0548 65H0L37.5274 0Z"/></svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-bold text-white font-mono">Vercel</h3>
+                            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">Edge &amp; CI/CD</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                            Serverless functions, edge middleware security headers, automated preview deployments, and global CDN routing.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Secondary Security & IT Competencies Tags -->
+            <div class="mt-8 p-5 rounded-2xl bg-slate-900/50 border border-slate-800/80">
+                <div class="text-xs font-mono text-slate-400 mb-3 uppercase tracking-wider">Security &amp; IT Operations Capabilities:</div>
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-3 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700/80 text-xs font-mono text-slate-300">OAuth2 / OIDC / JWT</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700/80 text-xs font-mono text-slate-300">REST &amp; gRPC APIs</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700/80 text-xs font-mono text-slate-300">OWASP Top 10 Mitigation</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700/80 text-xs font-mono text-slate-300">Linux System Administration</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700/80 text-xs font-mono text-slate-300">Rate Limiting &amp; WAF Rules</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700/80 text-xs font-mono text-slate-300">Automated Vulnerability Scanning</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700/80 text-xs font-mono text-slate-300">Docker &amp; CI/CD Pipelines</span>
+                    <span class="px-3 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700/80 text-xs font-mono text-slate-300">Network Diagnostics &amp; Firewalls</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. FEATURED PROJECTS SHOWCASE (WITH INTERACTIVE FILTER) -->
+        <section id="projects" class="py-16 border-t border-slate-800/70">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+                <div>
+                    <span class="font-mono text-xs uppercase tracking-widest text-emerald-400">// 03. REPOSITORIES &amp; BUILDS</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Featured Backend &amp; Security Projects</h2>
+                    <p class="text-sm text-slate-400 mt-1">Filter architectures by technology stack or inspect source repositories on GitHub.</p>
+                </div>
+
+                <!-- Interactive Language/Stack Filter Pills -->
+                <div id="project-filters" class="flex flex-wrap gap-2">
+                    <button data-filter="all" class="filter-btn active px-3.5 py-2 rounded-lg font-mono text-xs font-medium bg-emerald-500 text-slate-950 transition">
+                        All
+                    </button>
+                    <button data-filter="Go" class="filter-btn px-3.5 py-2 rounded-lg font-mono text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500/50 transition">
+                        Go
+                    </button>
+                    <button data-filter="Python" class="filter-btn px-3.5 py-2 rounded-lg font-mono text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500/50 transition">
+                        Python
+                    </button>
+                    <button data-filter="TypeScript" class="filter-btn px-3.5 py-2 rounded-lg font-mono text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500/50 transition">
+                        TypeScript
+                    </button>
+                    <button data-filter="Java" class="filter-btn px-3.5 py-2 rounded-lg font-mono text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500/50 transition">
+                        Java
+                    </button>
+                    <button data-filter="SQLite" class="filter-btn px-3.5 py-2 rounded-lg font-mono text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500/50 transition">
+                        SQLite
+                    </button>
+                    <button data-filter="Vercel" class="filter-btn px-3.5 py-2 rounded-lg font-mono text-xs font-medium bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500/50 transition">
+                        Vercel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dynamic Projects Grid -->
+            <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Populated via JavaScript for clean filtering & maintainability -->
+            </div>
+
+            <!-- GitHub Profile CTA Banner -->
+            <div class="mt-10 p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/30 border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4 text-center sm:text-left">
+                    <div class="hidden sm:flex w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/30 items-center justify-center text-emerald-400 text-xl">
+                        <i class="fa-brands fa-github"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white text-base">Explore More Code &amp; Commits</h3>
+                        <p class="text-xs sm:text-sm text-slate-400">Browse all open-source tools, security scripts, and backend experiments at <span class="font-mono text-emerald-400">@Sweetd-dev</span>.</p>
+                    </div>
+                </div>
+                <a href="https://github.com/Sweetd-dev" target="_blank" rel="noopener noreferrer"
+                   class="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-emerald-500 text-slate-100 hover:text-slate-950 border border-slate-700 hover:border-emerald-400 font-mono text-xs font-semibold transition">
+                    <span>github.com/Sweetd-dev</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>
+            </div>
+        </section>
+
+        <!-- 5. SECURITY & IT ARCHITECTURE PRINCIPLES -->
+        <section id="security" class="py-16 border-t border-slate-800/70">
+            <div class="mb-10">
+                <span class="font-mono text-xs uppercase tracking-widest text-emerald-400">// 04. DEFENSIVE POSTURE</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Security &amp; IT Engineering Standards</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass-card rounded-2xl p-6 border-l-4 border-l-emerald-500">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-white font-mono text-base">01. API Hardening &amp; Zero-Trust Auth</h3>
+                        <span class="text-xs font-mono text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded">APPSEC</span>
+                    </div>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Every endpoint is built assuming hostile network conditions: strict token validation, short-lived JWTs with refresh rotation, token-bucket rate limiting in Go/TypeScript, and strict CORS &amp; CSP policies.
+                    </p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 border-l-4 border-l-cyan-500">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-white font-mono text-base">02. Resilient Data &amp; Auditability</h3>
+                        <span class="text-xs font-mono text-cyan-400 bg-cyan-500/10 px-2.5 py-1 rounded">DATA OPS</span>
+                    </div>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Parameterized SQL queries across SQLite and enterprise databases, immutable cryptographic audit trails in Java &amp; Python, automated point-in-time snapshots, and least-privilege service accounts.
+                    </p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 border-l-4 border-l-teal-500">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-white font-mono text-base">03. Edge &amp; Serverless Reliability</h3>
+                        <span class="text-xs font-mono text-teal-400 bg-teal-500/10 px-2.5 py-1 rounded">INFRASTRUCTURE</span>
+                    </div>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Leveraging Vercel edge functions for low-latency request filtering, automated environment secret management, and zero-downtime CI/CD deployments with automated security checks.
+                    </p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 border-l-4 border-l-amber-500">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-white font-mono text-base">04. Proactive IT &amp; Incident Response</h3>
+                        <span class="text-xs font-mono text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded">IT OPS</span>
+                    </div>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Continuous telemetry, structured JSON logging, automated anomaly alerts via Python daemons, and rapid incident triage across Linux servers, endpoints, and internal networks.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. CONTACT & COLLABORATION SECTION -->
+        <section id="contact" class="py-16 border-t border-slate-800/70">
+            <div class="glass-card rounded-3xl p-8 sm:p-12 text-center max-w-3xl mx-auto relative overflow-hidden">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 font-mono text-xs mb-4">
+                    <i class="fa-solid fa-terminal"></i>
+                    <span>OPEN FOR COLLABORATION &amp; ROLES</span>
+                </div>
+                <h2 class="text-2xl sm:text-4xl font-bold text-white">Let's Build Secure Infrastructure</h2>
+                <p class="text-sm sm:text-base text-slate-400 mt-3 max-w-xl mx-auto leading-relaxed">
+                    Looking for a Backend Developer, Application Security Engineer, or IT Systems Specialist? Connect with me on GitHub or copy my developer handle to get in touch.
+                </p>
+
+                <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="https://github.com/Sweetd-dev" target="_blank" rel="noopener noreferrer"
+                       class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition shadow-lg shadow-emerald-500/20">
+                        <i class="fa-brands fa-github text-lg"></i>
+                        <span>Follow @Sweetd-dev</span>
+                    </a>
+
+                    <button id="copy-handle-btn" type="button"
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-mono text-xs sm:text-sm transition">
+                        <i class="fa-regular fa-copy text-emerald-400"></i>
+                        <span>Copy GitHub URL</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/90 mt-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 font-mono">
+            <div class="flex items-center gap-2">
+                <span class="text-emerald-400 font-bold">&gt;_</span>
+                <span>Sweetd-dev &copy; <span id="current-year"></span> — Backend, Security &amp; IT Engineering</span>
+            </div>
+            <div class="flex items-center gap-5">
+                <a href="https://github.com/Sweetd-dev" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition">
+                    GitHub
+                </a>
+                <a href="#stack" class="hover:text-emerald-400 transition">Stack</a>
+                <a href="#projects" class="hover:text-emerald-400 transition">Projects</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // Set dynamic footer year
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        // Mobile navigation toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu when clicking a link
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // Toast Notification Helper (Replaces alert)
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 border border-emerald-500/40 text-slate-100 text-xs font-mono shadow-xl transition-all duration-300 transform translate-y-2 opacity-0';
+            toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Copy GitHub URL using document.execCommand('copy')
+        document.getElementById('copy-handle-btn').addEventListener('click', () => {
+            const urlToCopy = 'https://github.com/Sweetd-dev';
+            const tempInput = document.createElement('input');
+            tempInput.value = urlToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('Copied https://github.com/Sweetd-dev to clipboard!');
+            } catch (err) {
+                showToast('GitHub: https://github.com/Sweetd-dev');
+            }
+            document.body.removeChild(tempInput);
+        });
+
+        // Portfolio Projects Data tailored to Sweetd-dev's Stack
+        const projects = [
+            {
+                title: 'BahariSafe',
+                category: 'Maritime Safety & Emergency Response',
+                description: 'A maritime safety, emergency alert, and real-time coastal monitoring platform built with resilient backend APIs, secure data persistence, and edge deployment.',
+                tags: ['Python', 'TypeScript', 'SQLite', 'Vercel', 'Security'],
+                icon: 'fa-anchor',
+                github: 'https://github.com/WiziardSean/BAHARISAFE',
+                featured: true,
+                badgeLabel: 'Flagship'
+            },
+            {
+                title: 'Taka Smart',
+                category: 'Smart Waste Management & Civic Tech',
+                description: 'An intelligent waste collection tracking, routing, and sustainability analytics platform engineered with secure REST APIs, structured SQLite storage, and automated reporting workflows.',
+                tags: ['Python', 'TypeScript', 'SQLite', 'Vercel'],
+                icon: 'fa-recycle',
+                github: 'https://github.com/Sweetd-dev',
+                featured: true,
+                badgeLabel: 'Featured'
+            },
+            {
+                title: 'AegisGate API Gateway',
+                category: 'Backend & Edge Security',
+                description: 'High-throughput reverse proxy and API gateway featuring token-bucket rate limiting, IP reputation filtering, and JWT signature verification.',
+                tags: ['Go', 'SQLite', 'Security'],
+                icon: 'fa-shield-halved',
+                github: 'https://github.com/Sweetd-dev'
+            },
+            {
+                title: 'PySecAudit & Recon CLI',
+                category: 'Cybersecurity Automation',
+                description: 'Automated security posture scanner built in Python for inspecting SSL/TLS ciphers, HTTP security headers, open ports, and misconfigurations.',
+                tags: ['Python', 'SQLite'],
+                icon: 'fa-user-secret',
+                github: 'https://github.com/Sweetd-dev'
+            },
+            {
+                title: 'EdgeAuth Serverless IAM',
+                category: 'Identity & Access Management',
+                description: 'Zero-latency OAuth2 & RBAC authentication microservice deployed on Vercel Edge Functions with strict TypeScript schema validation.',
+                tags: ['TypeScript', 'Vercel'],
+                icon: 'fa-key',
+                github: 'https://github.com/Sweetd-dev'
+            },
+            {
+                title: 'VaultLog Tamper-Evident Ledger',
+                category: 'Enterprise Audit Systems',
+                description: 'Cryptographically chained audit-logging service in Java using SHA-256 hash verification and embedded SQLite persistence for compliance.',
+                tags: ['Java', 'SQLite'],
+                icon: 'fa-file-shield',
+                github: 'https://github.com/Sweetd-dev'
+            },
+            {
+                title: 'NetPulse IT Telemetry Agent',
+                category: 'IT Infrastructure & Monitoring',
+                description: 'Lightweight cross-platform system health and network anomaly daemon written in Go with real-time webhook alerting and local caching.',
+                tags: ['Go', 'Python', 'SQLite'],
+                icon: 'fa-network-wired',
+                github: 'https://github.com/Sweetd-dev'
+            }
+        ];
+
+        const projectsGrid = document.getElementById('projects-grid');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+
+        function renderProjects(filter = 'all') {
+            projectsGrid.innerHTML = '';
+            const filtered = filter === 'all'
+                ? projects
+                : projects.filter(p => p.tags.some(t => t.toLowerCase() === filter.toLowerCase()));
+
+            filtered.forEach(project => {
+                const tagsHtml = project.tags.map(tag =>
+                    `<span class="px-2.5 py-1 rounded-md bg-slate-800/90 border border-slate-700/80 text-emerald-400 font-mono text-[11px]">${tag}</span>`
+                ).join('');
+
+                const featuredBadge = project.featured
+                    ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 font-mono text-[10px] uppercase tracking-wider">${project.badgeLabel || 'Flagship'}</span>`
+                    : '';
+
+                const card = document.createElement('article');
+                card.className = `glass-card rounded-2xl p-6 flex flex-col justify-between ${project.featured ? 'ring-1 ring-emerald-500/35' : ''}`;
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
+                                    <i class="fa-solid ${project.icon}"></i>
+                                </div>
+                                ${featuredBadge}
+                            </div>
+                            <a href="${project.github}" target="_blank" rel="noopener noreferrer" aria-label="View ${project.title} on GitHub"
+                               class="text-slate-400 hover:text-emerald-400 transition p-2">
+                                <i class="fa-brands fa-github text-lg"></i>
+                            </a>
+                        </div>
+                        <div class="font-mono text-[11px] text-cyan-400 uppercase tracking-wider mb-1">${project.category}</div>
+                        <h3 class="text-lg font-bold text-white mb-2">${project.title}</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed mb-5">${project.description}</p>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            ${tagsHtml}
+                        </div>
+                        <a href="${project.github}" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-slate-300 hover:text-emerald-400 transition">
+                            <span>Inspect Repository</span>
+                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </a>
+                    </div>
+                `;
+                projectsGrid.appendChild(card);
+            });
+        }
+
+        // Initial render
+        renderProjects('all');
+
+        // Filter button click handlers
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterButtons.forEach(b => {
+                    b.classList.remove('active', 'bg-emerald-500', 'text-slate-950');
+                    b.classList.add('bg-slate-900', 'text-slate-300', 'border', 'border-slate-800');
+                });
+                btn.classList.add('active', 'bg-emerald-500', 'text-slate-950');
+                btn.classList.remove('bg-slate-900', 'text-slate-300', 'border', 'border-slate-800');
+                renderProjects(btn.dataset.filter);
+            });
+        });
+
+        // Interactive Hero Terminal Commands
+        const terminalForm = document.getElementById('terminal-form');
+        const terminalInput = document.getElementById('terminal-input');
+        const terminalOutput = document.getElementById('terminal-output');
+
+        const terminalCommands = {
+            help: 'Available commands: <span class="text-emerald-400">stack</span>, <span class="text-emerald-400">projects</span>, <span class="text-emerald-400">audit</span>, <span class="text-emerald-400">github</span>, <span class="text-emerald-400">whoami</span>, <span class="text-emerald-400">clear</span>',
+            stack: 'Core Stack: <span class="text-cyan-400">Python</span> | <span class="text-cyan-400">Go</span> | <span class="text-cyan-400">TypeScript</span> | <span class="text-cyan-400">Java</span> | <span class="text-cyan-400">SQLite</span> | <span class="text-cyan-400">Vercel</span>',
+            projects: 'Featured: <a href="https://github.com/WiziardSean/BAHARISAFE" target="_blank" class="text-emerald-400 underline">BahariSafe</a> (Maritime Safety), <a href="https://github.com/Sweetd-dev" target="_blank" class="text-emerald-400 underline">Taka Smart</a> (Smart Waste Analytics), AegisGate API Gateway, PySecAudit CLI, EdgeAuth IAM, VaultLog Ledger.',
+            audit: '<span class="text-emerald-400">[PASS]</span> Zero SQLi vectors | <span class="text-emerald-400">[PASS]</span> Rate-limiter active | <span class="text-emerald-400">[PASS]</span> Edge TLS verified',
+            github: 'Opening profile: <a href="https://github.com/Sweetd-dev" target="_blank" class="text-cyan-400 underline">https://github.com/Sweetd-dev</a>',
+            whoami: 'Sweetd-dev — Backend Developer, Security Engineer &amp; IT Infrastructure Specialist.'
+        };
+
+        terminalForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const rawCmd = terminalInput.value.trim();
+            if (!rawCmd) return;
+            const cmd = rawCmd.toLowerCase();
+
+            const cmdLine = document.createElement('div');
+            cmdLine.className = 'text-emerald-400 pt-1';
+            cmdLine.textContent = `$ ${rawCmd}`;
+            terminalOutput.appendChild(cmdLine);
+
+            if (cmd === 'clear') {
+                terminalOutput.innerHTML = '<div class="text-slate-500">Terminal cleared. Type <span class="text-white">help</span> for commands.</div>';
+            } else {
+                const responseLine = document.createElement('div');
+                responseLine.className = 'text-slate-300';
+                responseLine.innerHTML = terminalCommands[cmd] || `Command not found: <span class="text-rose-400">${rawCmd}</span>. Type <span class="text-white">help</span>.`;
+                terminalOutput.appendChild(responseLine);
+
+                if (cmd === 'github') {
+                    window.open('https://github.com/Sweetd-dev', '_blank', 'noopener,noreferrer');
+                }
+            }
+
+            terminalInput.value = '';
+            terminalOutput.scrollTop = terminalOutput.scrollHeight;
+        });
+    </script>
+</body>
+</html>
